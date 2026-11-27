@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String             @id @default(cuid())
+  email          String             @unique
+  name           String?
+  password       String?
+  image          String?
+  createdAt      DateTime           @default(now())
+  fridgeProducts FridgeProduct[]
+  recipeHistory  RecipeHistory[]
+  customProducts Product[]          @relation("OwnedProducts")
+  mealPlans      MealPlan[]
+  shoppingList   ShoppingListItem[]
+  favorites      FavoriteRecipe[]
+}
+
+model Product {
+  id            String          @id @default(cuid())
+  name          String
+  emoji         String          @default("🥗")
+  category      String
+  calories      Float
+  protein       Float
+  fat           Float
+  carbs         Float
+  isCustom      Boolean         @default(false)
+  ownerId       String?
+  owner         User?           @relation("OwnedProducts", fields: [ownerId], references: [id])
+  fridgeEntries FridgeProduct[]
+  createdAt     DateTime        @default(now())
+}
+
+model FridgeProduct {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  amount    Float
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+model RecipeHistory {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         String
+  requestJson  String
+  responseJson String
+  createdAt    DateTime @default(now())
+}
+
+model MealPlan {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime
+  title      String
+  recipeJson String
+  createdAt  DateTime @default(now())
+}
+
+model ShoppingListItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  amount    String?
+  checked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model FavoriteRecipe {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  recipeJson String
+  createdAt  DateTime @default(now())
+}
